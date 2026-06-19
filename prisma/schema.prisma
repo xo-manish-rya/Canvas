@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+  relationMode = "prisma"
+}
+
+model Account {
+  id                String    @id @default(auto()) @map("_id")  @db.ObjectId
+  userId            String    @db.ObjectId
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?   @db.String
+  access_token      String?   @db.String
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?   @db.String
+  session_state     String?
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id                String    @id @default(auto())  @map("_id") @db.ObjectId
+  sessionToken      String    @unique
+  userId            String    @db.ObjectId
+  expires           DateTime
+
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  id                String    @id @default(auto())  @map("_id") @db.ObjectId
+  identifier        String
+  token             String    @unique
+  expires           DateTime
+
+  @@unique([identifier, token])
+}  
+
+model User {
+  id                String    @id @default(auto()) @map("_id")  @db.ObjectId
+  email             String?   @unique
+  name              String?
+  avatar            String?
+  image             String?
+  emailVerified     DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  accounts          Account[]
+  sessions          Session[]
+
+  folders           Folder[]
+  canvases          Canvas[]
+
+}
+
+model Folder {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  name        String    @unique
+  color       String?   @default("#FBBF24") // Yellow default
+  userId      String    @db.ObjectId
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  canvases    Canvas[]  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+  
+model Canvas {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  title      String   @default("Untitled Canvas")
+  content    String
+  thumbnail  String?
+  isFavorite Boolean  @default(false)
+  userId     String   @db.ObjectId
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folderId   String?  @db.ObjectId
+  folder     Folder?  @relation(fields: [folderId], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// model CanvasVersion {
+//   id                  String   @id @default(auto()) @map("_id") @db.ObjectId
+//   canvasId            String   @db.ObjectId
+//   canvas              Canvas   @relation(fields: [canvasId], references: [id], onDelete: Cascade)
+//   versionNumber       Int      @default(1)
+//   content             String
+//   createdAt           DateTime @default(now())
+  
+//   @@unique([canvasId, versionNumber])
+//   @@index([canvasId])
+// } 

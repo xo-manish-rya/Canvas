@@ -1,0 +1,19 @@
+.rich-text-font-extension-select {
+  font-family: inherit;
+  font-size: 12px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+.rich-text-font-extension-select:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.rich-text-font-extension-select:focus {
+  background: rgba(0, 0, 0, 0.08);
+}
